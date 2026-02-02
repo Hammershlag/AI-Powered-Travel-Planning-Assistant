@@ -1,0 +1,48 @@
+spring:
+    datasource:
+        url: jdbc:postgresql://localhost:${auth.postgres.port.external}/${auth.postgres.db}
+        username: ${auth.postgres.user}
+        password: ${auth.postgres.password}
+        driver-class-name: org.postgresql.Driver
+        # HikariCP Configuration
+        hikari:
+            pool-name: Local PostgreSQL Connection Pool
+            maximum-pool-size: 20
+            minimum-idle: 5
+            idle-timeout: 60000
+            max-lifetime: 1200000
+            connection-timeout: 5000
+            leak-detection-threshold: 2000
+    mail:
+        host: localhost
+        port: 1025
+        username: ${MAIL_USERNAME:username}
+        password: ${MAIL_PASSWORD:password}
+        protocol: smtp
+        properties:
+            mail:
+                smtp:
+                    auth: false
+                    starttls:
+                        enable: false
+    jpa:
+        properties:
+            hibernate:
+                dialect: org.hibernate.dialect.PostgreSQLDialect
+        hibernate:
+            ddl-auto: validate
+
+travelaide:
+    email:
+        enabled: true
+
+app:
+    cookie:
+        domain: "localhost"
+        path: "/"
+        secure: false
+        http-only: true
+        same-site: "Lax"
+        max-age:
+            access-token: 3600          # 1 hour
+            refresh-token: 86400        # 1 day

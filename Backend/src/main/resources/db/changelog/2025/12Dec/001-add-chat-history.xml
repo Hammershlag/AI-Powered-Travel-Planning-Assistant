@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="1-add-history-table" author="Tomasz Zbroszczyk">
+        <createTable tableName="chats">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"
+                             foreignKeyName="fk_chat_user"
+                             referencedTableName="users"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="finished_at" type="TIMESTAMP"/>
+            <column name="is_finished" type="BOOLEAN" defaultValueBoolean="false"/>
+        </createTable>
+
+        <createTable tableName="chat_messages">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="chat_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_message_chat"
+                             referencedTableName="chats"
+                             referencedColumnNames="id"
+                             deleteCascade="true"/>
+            </column>
+            <column name="message_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="message_json" type="jsonb">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2-add-chat-stats-columns" author="Tomasz Zbroszczyk">
+        <addColumn tableName="chats">
+            <column name="itinerary_generated" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="message_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="3-migrate-chat-stats-data" author="Tomasz Zbroszczyk">
+        <update tableName="chats">
+            <column name="message_count"
+                    valueComputed="(SELECT COUNT(*) FROM chat_messages cm WHERE cm.chat_id = chats.id)"/>
+        </update>
+
+        <update tableName="chats">
+            <column name="itinerary_generated" valueBoolean="true"/>
+            <where>EXISTS (SELECT 1 FROM chat_messages cm WHERE cm.chat_id = chats.id AND cm.message_type = 'ITINERARY')</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

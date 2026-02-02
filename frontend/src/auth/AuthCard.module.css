@@ -1,0 +1,159 @@
+.authCard {
+    width: 90%;
+    aspect-ratio: 9/4;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(18px);
+    border-radius: 35px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow:
+            0 8px 20px rgba(0, 0, 0, 0.15),
+            inset 0 0 40px rgba(255, 255, 255, 0.2);
+
+    animation: fadeIn 0.7s ease;
+}
+
+.authCardContent {
+    display: flex;
+    align-items: stretch;
+    min-height: 420px;
+}
+
+.authCardGraphic {
+    flex: 0 0 40%;
+    background: rgba(255,255,255,0);
+    border-top-left-radius: 35px;
+    border-bottom-left-radius: 35px;
+    overflow: hidden;
+}
+
+.authCardImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.inputs {
+    flex: 0 0 75%;
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+}
+
+.authCardBody {
+    display: flex;
+    flex-direction: row;
+    flex: 1 1 66%;
+}
+
+.authTitle {
+    text-align: left;
+    font-size: 30px;
+    margin-bottom: 20px;
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.authForm {
+    display: flex;
+    flex-direction: column;
+    justify-items: left;
+}
+
+.authForm label {
+    font-size: 14px;
+    color: #1f2937;
+    margin-bottom: 6px;
+    margin-left: 5px;
+    text-align: left;
+}
+
+.authForm input {
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,0,0,0.08);
+    margin-bottom: 14px;
+    background: rgba(255, 255, 255, 0.9);
+    font-size: 15px;
+    color: #000;
+}
+
+.authForm input:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #3b7b6b;
+}
+
+.authForm input:-webkit-autofill,
+.authForm input:-webkit-autofill:hover,
+.authForm input:-webkit-autofill:focus,
+.authForm input:-webkit-autofill:active {
+    -webkit-text-fill-color: #000;
+    -webkit-box-shadow: 0 0 0 30px rgba(255, 255, 255, 0.9) inset;
+    box-shadow: 0 0 0 30px rgba(255, 255, 255, 0.9) inset;
+}
+
+.authForm select {
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,0,0,0.08);
+    margin-bottom: 14px;
+    background: rgba(255, 255, 255, 0.9);
+    font-size: 15px;
+    color: #000;
+}
+
+.authForm select:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #3b7b6b;
+}
+
+.authForm select:-webkit-autofill,
+.authForm select:-webkit-autofill:hover,
+.authForm select:-webkit-autofill:focus,
+.authForm select:-webkit-autofill:active {
+    -webkit-text-fill-color: #000;
+}
+
+.nationalityContainer {
+    display: flex;
+    flex-direction: row;
+    gap: 50px;
+    width: 100%;
+}
+
+.nationalityInput {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.authBtn {
+    margin-top : 12px;
+    padding: 12px;
+    width: 150px;
+    border-radius: 12px;
+    background: #6eb39f;
+    border: none;
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.authBtn:hover { background: #579c88; }
+
+.authToggle { margin-top: auto; text-align: left; font-size: 0.95rem; color: #334155; }
+.authToggle span { color: #0ea5e9; cursor: pointer; font-weight: 600; }
+.authToggle span:hover { text-decoration: underline; }
+
+@media (max-width: 840px) {
+    .authCardContent { flex-direction: column; }
+    .authCardGraphic { flex-basis: 180px; height: 180px; border-top-right-radius: 35px; border-bottom-left-radius: 0; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+

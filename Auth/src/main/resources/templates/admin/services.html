@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelAIde - Service Management</title>
+    <link rel="icon" type="image/png" href="/img/earth-icon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Amaranth:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-primary: #6eb39f;
+            --brand-hover: #579c88;
+            --text-main: #0f172a;
+            --text-sub: #334155;
+            --danger: #ef4444;
+            --success-bg: #d1fae5;
+            --success-text: #065f46;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            font-family: 'Amaranth', sans-serif;
+            background-image: url("/img/background-login.png");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+        }
+
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Glassmorphism Panel */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(18px);
+            border-radius: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .title { font-size: 28px; font-weight: 700; margin: 0; }
+
+        /* Service Table */
+        .service-list {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+
+        .service-row {
+            background: rgba(255, 255, 255, 0.4);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .service-row:hover { background: rgba(255, 255, 255, 0.6); transform: scale(1.01); }
+
+        .service-row td {
+            padding: 15px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .service-row td:first-child { border-left: 1px solid rgba(255, 255, 255, 0.2); border-radius: 15px 0 0 15px; }
+        .service-row td:last-child { border-right: 1px solid rgba(255, 255, 255, 0.2); border-radius: 0 15px 15px 0; }
+
+        .service-name { font-weight: 700; color: var(--text-main); }
+        .service-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            background: var(--brand-primary);
+            color: white;
+        }
+
+        /* Buttons & Inputs */
+        .auth-btn {
+            background: var(--brand-primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s;
+            display: inline-block;
+        }
+
+        .auth-btn:hover { background: var(--brand-hover); transform: translateY(-2px); }
+        .auth-btn.danger { background: var(--danger); padding: 5px 10px; font-size: 12px; }
+        .auth-btn.secondary { background: #94a3b8; }
+        .auth-btn.secondary:hover { background: #64748b; }
+
+        .empty-state { text-align: center; color: var(--text-sub); padding: 40px; }
+
+        input.glass-input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.2);
+            box-sizing: border-box;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 25px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        /* Success Modal Specifics */
+        .success-icon-wrapper {
+            width: 60px;
+            height: 60px;
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 30px;
+        }
+
+        .api-key-container {
+            display: flex;
+            gap: 10px;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin: 20px 0;
+            align-items: center;
+        }
+
+        .api-key-text {
+            flex-grow: 1;
+            font-family: monospace;
+            font-size: 16px;
+            color: var(--text-main);
+            word-break: break-all;
+            background: transparent;
+            border: none;
+            outline: none;
+        }
+
+        .copy-btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-sub);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .copy-btn:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            color: var(--text-main);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Details Modal Specifics */
+        .ip-list {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .ip-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .input-group { display: flex; gap: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <div class="glass-panel">
+        <div class="header">
+            <h1 class="title">Service Management</h1>
+            <a href="#generate" class="auth-btn">+ New Service</a>
+        </div>
+
+        <table class="service-list">
+            <thead>
+            <tr style="text-align: left; color: var(--text-sub); font-size: 14px;">
+                <th style="padding-left: 20px;">SERVICE NAME</th>
+                <th>CREATED</th>
+                <th>LAST USED</th>
+                <th>STATUS</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="service : ${services}" class="service-row"
+                th:data-name="${service.serviceName}"
+                onclick="openDetails(this.getAttribute('data-name'))">
+                <td>
+                    <div class="service-name" th:text="${service.serviceName}">Service Name</div>
+                    <div style="font-size: 12px; color: var(--text-sub);" th:text="${service.description}">Description</div>
+                </td>
+                <td th:text="${#temporals.format(service.createdAt, 'dd-MM-yyyy')}">Date</td>
+                <td th:text="${service.lastUsed != null ? #temporals.format(service.lastUsed, 'HH:mm dd-MM') : 'Never'}">Never</td>
+                <td><span class="service-status">Active</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(services)}">
+                <td colspan="4" class="empty-state">No services registered yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="glass-panel" id="generate">
+        <h2 class="title" style="font-size: 22px; margin-bottom: 20px;">Generate New Service Key</h2>
+        <form id="generateForm" onsubmit="generateServiceKey(event)" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div>
+                <label style="display: block; font-size: 14px; margin-bottom: 5px;">Service Name</label>
+                <input type="text" id="genServiceName" required class="glass-input">
+            </div>
+            <div>
+                <label style="display: block; font-size: 14px; margin-bottom: 5px;">Expires (Days)</label>
+                <input type="number" id="genExpires" class="glass-input" placeholder="Empty = Never">
+            </div>
+            <div style="grid-column: span 2;">
+                <label style="display: block; font-size: 14px; margin-bottom: 5px;">Description</label>
+                <input type="text" id="genDescription" class="glass-input">
+            </div>
+            <div style="grid-column: span 2;">
+                <label style="display: block; font-size: 14px; margin-bottom: 5px;">Allowed IPs (comma separated)</label>
+                <input type="text" id="genAllowedIps" class="glass-input" placeholder="e.g. 192.168.1.1, 10.0.0.1 (Empty = Allow All)">
+            </div>
+            <div style="grid-column: span 2; text-align: right;">
+                <button type="submit" class="auth-btn">Generate Key</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="detailsModal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="header" style="margin-bottom: 15px;">
+            <h2 id="modalTitle" class="title" style="font-size: 24px;">Service Details</h2>
+            <button onclick="closeModal()" class="auth-btn secondary" style="padding: 5px 10px;">✕</button>
+        </div>
+        <div style="margin-bottom: 20px;">
+            <h3 style="font-size: 16px; margin-bottom: 10px;">Allowed IP Addresses</h3>
+            <ul id="ipList" class="ip-list">
+                <li class="empty-state" style="padding: 10px;">Loading...</li>
+            </ul>
+        </div>
+        <div class="input-group">
+            <input type="text" id="newIpInput" placeholder="Enter IP Address (e.g. 192.168.1.1)" class="glass-input" style="background: white; border: 1px solid #ccc;">
+            <button onclick="addIp()" class="auth-btn">Add IP</button>
+        </div>
+    </div>
+</div>
+
+<div id="successModal" class="modal-overlay">
+    <div class="modal-content" style="text-align: center;">
+        <div class="success-icon-wrapper">✓</div>
+
+        <h2 class="title" style="margin-bottom: 10px;">Service Created!</h2>
+
+        <p style="color: var(--text-sub); margin-bottom: 20px;">
+            Service <strong id="successServiceName" style="color: var(--brand-primary)"></strong> has been registered.<br>
+            Please copy your API key now. It will not be shown again.
+        </p>
+
+        <div class="api-key-container">
+            <input type="text" id="successApiKey" class="api-key-text" readonly value="Loading...">
+            <button onclick="copyApiKey()" class="copy-btn" id="copyButton">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                </svg>
+                Copy
+            </button>
+        </div>
+
+        <button onclick="closeSuccessModal()" class="auth-btn" style="width: 100%;">Done</button>
+    </div>
+</div>
+
+<script>
+    let currentServiceName = '';
+
+    // --- Details Modal Logic ---
+    function openDetails(serviceName) {
+        currentServiceName = serviceName;
+        document.getElementById('modalTitle').innerText = serviceName;
+        document.getElementById('detailsModal').classList.add('active');
+        fetchIps();
+    }
+
+    function closeModal() {
+        document.getElementById('detailsModal').classList.remove('active');
+        currentServiceName = '';
+        document.getElementById('newIpInput').value = '';
+    }
+
+    // --- Success Modal Logic ---
+    function openSuccessModal(name, key) {
+        document.getElementById('successServiceName').innerText = name;
+        document.getElementById('successApiKey').value = key;
+        document.getElementById('successModal').classList.add('active');
+    }
+
+    function closeSuccessModal() {
+        document.getElementById('successModal').classList.remove('active');
+        window.location.reload();
+    }
+
+    function copyApiKey() {
+        const copyText = document.getElementById("successApiKey");
+        copyText.select();
+        copyText.setSelectionRange(0, 99999); // For mobile devices
+        navigator.clipboard.writeText(copyText.value).then(() => {
+            const btn = document.getElementById("copyButton");
+            const originalHTML = btn.innerHTML;
+
+            btn.innerHTML = `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="green"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Copied!`;
+
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+            }, 2000);
+        });
+    }
+
+    // --- Generate Key ---
+    async function generateServiceKey(event) {
+        event.preventDefault();
+
+        const serviceName = document.getElementById('genServiceName').value;
+        const description = document.getElementById('genDescription').value;
+        const expiresInDays = document.getElementById('genExpires').value;
+        const allowedIpsStr = document.getElementById('genAllowedIps').value;
+
+        const allowedIps = allowedIpsStr
+            ? allowedIpsStr.split(',').map(ip => ip.trim()).filter(ip => ip !== '')
+            : [];
+
+        const payload = {
+            serviceName: serviceName,
+            description: description,
+            expiresInDays: expiresInDays ? parseInt(expiresInDays) : null,
+            allowedIps: allowedIps
+        };
+
+        try {
+            const response = await fetch('/api/admin/service-auth/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                openSuccessModal(data.serviceName, data.authKey);
+            } else {
+                const errorText = await response.text();
+                alert("Failed to generate key.\nStatus: " + response.status + "\nError: " + errorText);
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Error connecting to server.");
+        }
+    }
+
+    // --- IP Management Logic ---
+    async function fetchIps() {
+        const list = document.getElementById('ipList');
+        list.innerHTML = '<li style="text-align:center; color: #666;">Loading...</li>';
+        try {
+            const response = await fetch(`/api/admin/service-auth/${currentServiceName}/ips`);
+            if (!response.ok) throw new Error('Failed to fetch IPs');
+            const ips = await response.json();
+            renderIps(ips);
+        } catch (error) {
+            console.error(error);
+            list.innerHTML = '<li style="color: var(--danger); text-align:center;">Error loading IPs</li>';
+        }
+    }
+
+    function renderIps(ips) {
+        const list = document.getElementById('ipList');
+        list.innerHTML = '';
+        if (!ips || ips.length === 0) {
+            list.innerHTML = '<li style="text-align:center; color: #94a3b8; font-style: italic;">No IP restrictions set (Any IP allowed)</li>';
+            return;
+        }
+        ips.forEach(ip => {
+            const li = document.createElement('li');
+            li.className = 'ip-item';
+            li.innerHTML = `<span>${ip}</span><button onclick="deleteIp('${ip}')" class="auth-btn danger">Delete</button>`;
+            list.appendChild(li);
+        });
+    }
+
+    async function addIp() {
+        const input = document.getElementById('newIpInput');
+        const ip = input.value.trim();
+        if (!ip) return;
+        try {
+            const response = await fetch(`/api/admin/service-auth/${currentServiceName}/ips`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify([ip])
+            });
+            if (response.ok) {
+                input.value = '';
+                fetchIps();
+            } else {
+                alert('Failed to add IP');
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Error adding IP');
+        }
+    }
+
+    async function deleteIp(ip) {
+        if (!confirm(`Remove ${ip} from allowed list?`)) return;
+        try {
+            const encodedIp = encodeURIComponent(ip);
+            const response = await fetch(`/api/admin/service-auth/${currentServiceName}/ips/${encodedIp}`, {
+                method: 'DELETE'
+            });
+            if (response.ok) {
+                fetchIps();
+            } else {
+                alert('Failed to delete IP');
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Error deleting IP');
+        }
+    }
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal-overlay')) {
+            if (event.target.id === 'detailsModal') {
+                closeModal();
+            }
+        }
+    }
+</script>
+
+</body>
+</html>

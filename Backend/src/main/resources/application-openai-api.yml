@@ -1,0 +1,24 @@
+langchain:
+  models:
+    base-url: https://api.openai.com/v1
+    api-key: ${openai.api.key:secret}
+    default: gpt-5-mini
+    definitions:
+      gpt-4o-mini:
+        model-name: gpt-4o-mini
+        temperature: 0.3
+        log-requests: false
+        log-responses: false
+        timeout: 180s
+      gpt-4o:
+        model-name: gpt-4o
+        temperature: 0.3
+        log-requests: false
+        log-responses: false
+        timeout: 180s
+      gpt-5-mini:
+        model-name: gpt-5-mini
+        temperature: 1
+        log-requests: false
+        log-responses: false
+        timeout: 360s

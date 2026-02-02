@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${backend.external.postgres.host:host}:${backend.external.postgres.port:5432}/${backend.external.postgres.db:db}
+    username: ${backend.external.postgres.user:user}
+    password: ${backend.external.postgres.password:password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: Hosted PostgreSQL Connection Pool
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 60000
+      max-lifetime: 1200000
+      connection-timeout: 5000
+      leak-detection-threshold: 2000
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate

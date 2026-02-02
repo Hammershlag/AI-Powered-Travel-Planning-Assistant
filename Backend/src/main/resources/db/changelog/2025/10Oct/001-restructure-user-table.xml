@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="1-restructure-users-table" author="TomaszZbroszczyk">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="user_data"/>
+        </preConditions>
+
+        <createTable tableName="users">
+            <column name="id" type="VARCHAR(255)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)">
+                <constraints unique="true" nullable="false"/>
+            </column>
+        </createTable>
+
+        <sql>
+            INSERT INTO users (id, email)
+            SELECT gen_random_uuid()::varchar, email FROM user_data;
+        </sql>
+
+        <addColumn tableName="user_preferences">
+            <column name="new_user_id" type="VARCHAR(255)"/>
+        </addColumn>
+
+        <sql>
+            UPDATE user_preferences
+            SET new_user_id = (
+                SELECT u.id
+                FROM users u
+                         JOIN user_data ud ON ud.email = u.email
+                WHERE user_preferences.user_id = ud.user_id
+            );
+        </sql>
+
+        <dropForeignKeyConstraint baseTableName="user_preferences" constraintName="fk_user_preferences_user_data"/>
+        <dropUniqueConstraint tableName="user_preferences" constraintName="uk_user_preferences_userid_type"/>
+        <dropColumn tableName="user_preferences" columnName="user_id"/>
+        <renameColumn tableName="user_preferences" oldColumnName="new_user_id" newColumnName="user_id" columnDataType="VARCHAR(255)"/>
+        <addForeignKeyConstraint
+                baseTableName="user_preferences"
+                baseColumnNames="user_id"
+                referencedTableName="users"
+                referencedColumnNames="id"
+                constraintName="fk_user_preferences_users"/>
+        <addUniqueConstraint tableName="user_preferences"
+                             columnNames="user_id, type"
+                             constraintName="uk_user_preferences_userid_type_new"/>
+        <dropTable tableName="user_data"/>
+    </changeSet>
+
+</databaseChangeLog>

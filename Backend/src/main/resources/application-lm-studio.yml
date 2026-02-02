@@ -1,0 +1,11 @@
+langchain:
+  models:
+    base-url: http://localhost:1234/v1
+    api-key: "this-will-not-be-used"
+    default: gpt-oss
+    definitions:
+      gpt-oss:
+        model-name: gpt-oss-20b
+        temperature: 0.7
+        log-requests: true
+        log-responses: true

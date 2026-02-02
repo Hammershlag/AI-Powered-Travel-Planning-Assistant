@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="001-create-langchain-checkpoint-tables" author="Tomasz Zbroszczyk">
+        <comment>Create LangChain4j thread and checkpoint tables</comment>
+
+        <createTable tableName="lg4jthread">
+            <column name="thread_id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_lg4jthread"/>
+            </column>
+            <column name="thread_name" type="VARCHAR(255)"/>
+            <column name="is_released" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <sql>
+            CREATE UNIQUE INDEX idx_unique_lg4jthread_thread_name_unreleased
+                ON lg4jthread (thread_name)
+                WHERE (is_released = false);
+        </sql>
+
+        <createTable tableName="lg4jcheckpoint">
+            <column name="checkpoint_id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_lg4jcheckpoint"/>
+            </column>
+            <column name="parent_checkpoint_id" type="UUID"/>
+            <column name="thread_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_thread"
+                             referencedTableName="lg4jthread"
+                             referencedColumnNames="thread_id"
+                             deleteCascade="true"/>
+            </column>
+            <column name="node_id" type="VARCHAR(255)"/>
+            <column name="next_node_id" type="VARCHAR(255)"/>
+            <column name="state_data" type="JSONB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="state_content_type" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="saved_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+
+        <createIndex indexName="idx_lg4jcheckpoint_thread_id" tableName="lg4jcheckpoint">
+            <column name="thread_id"/>
+        </createIndex>
+
+        <createIndex indexName="idx_lg4jcheckpoint_thread_id_saved_at_desc" tableName="lg4jcheckpoint">
+            <column name="thread_id" descending="false"/>
+            <column name="saved_at" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

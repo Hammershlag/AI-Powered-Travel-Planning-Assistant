@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Planning Assistant - Account Activation</title>
+
+    <link rel="icon" type="image/png" href="/img/earth-icon.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Amaranth:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand-primary: #6eb39f;
+            --brand-hover: #579c88;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Amaranth', sans-serif;
+            background-image: url("/img/background-login.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Glassmorphism Card */
+        .auth-card {
+            width: 45%;
+            min-width: 320px;
+            max-width: 600px;
+            aspect-ratio: auto;
+            padding: 0;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15),
+            inset 0 0 40px rgba(255, 255, 255, 0.2);
+            animation: fadeIn 0.7s ease;
+        }
+
+        .content {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 30px;
+            margin-bottom: 24px;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .text {
+            font-size: 16px;
+            color: #334155;
+            line-height: 1.6;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .auth-btn {
+            display: inline-block;
+            margin: 0 auto;
+            padding: 12px;
+            width: 150px;
+            border-radius: 12px;
+            background: var(--brand-primary);
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+        }
+
+        .auth-btn:hover {
+            background: var(--brand-hover);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile responsive behavior from your dashboard media queries */
+        @media (max-width: 840px) {
+            .auth-card {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-card">
+    <div class="content">
+        <h2 class="title" th:text="${title}">Registration Successful</h2>
+
+        <p class="text" th:text="${message}">
+            Your registration is complete. Please activate your account using the link in your email.
+        </p>
+
+        <a th:href="${frontendUrl + '/login'}" class="auth-btn">
+            I Understand
+        </a>
+    </div>
+</div>
+
+</body>
+</html>

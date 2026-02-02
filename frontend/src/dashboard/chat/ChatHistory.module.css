@@ -1,0 +1,283 @@
+.chatHistoryContainer {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(110, 179, 159, 0.2);
+    min-height: 60vh;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid rgba(110, 179, 159, 0.2);
+}
+
+.header h3 {
+    font-family: 'Amaranth', sans-serif;
+    color: #333;
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.newChatButton {
+    background: linear-gradient(135deg, #6eb39f 0%, #5a9d89 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Amaranth', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+}
+
+.newChatButton svg {
+    width: 20px;
+    height: 20px;
+    color: white;
+}
+
+.newChatButton:hover {
+    background: linear-gradient(135deg, #5a9d89 0%, #4a8a76 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(110, 179, 159, 0.3);
+}
+
+.newChatButton:active {
+    transform: translateY(0);
+}
+
+.refreshButton {
+    background: transparent;
+    border: 1px solid rgba(110, 179, 159, 0.3);
+    border-radius: 8px;
+    padding: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.refreshButton svg {
+    width: 20px;
+    height: 20px;
+    color: #6EB39F;
+}
+
+.refreshButton:hover:not(:disabled) {
+    background: rgba(110, 179, 159, 0.1);
+    border-color: #6EB39F;
+}
+
+.refreshButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.error {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    color: #dc2626;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+    color: #6b7280;
+    gap: 1rem;
+}
+
+.loadingSpinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(110, 179, 159, 0.2);
+    border-top-color: #6EB39F;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.emptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+    color: #9ca3af;
+    text-align: center;
+}
+
+.emptyState svg {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 1rem;
+    opacity: 0.4;
+}
+
+.emptyState p {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.emptyState span {
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+.conversationsList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    overflow-y: auto;
+    flex: 1;
+    padding-right: 0.5rem;
+}
+
+.conversationCard {
+    background: white;
+    border: 1px solid rgba(110, 179, 159, 0.2);
+    border-radius: 12px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.conversationCard:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-color: #6EB39F;
+    background: rgba(110, 179, 159, 0.02);
+}
+
+.conversationHeader {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.conversationIcon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: rgba(110, 179, 159, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.conversationIcon svg {
+    width: 20px;
+    height: 20px;
+    color: #6EB39F;
+}
+
+.conversationInfo {
+    flex: 1;
+    min-width: 0;
+}
+
+.conversationTitle {
+    font-weight: 600;
+    color: #1f2937;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+}
+
+.conversationMeta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.messageCount {
+    font-weight: 500;
+}
+
+.dot {
+    color: #d1d5db;
+}
+
+.timestamp {
+    color: #9ca3af;
+}
+
+.conversationBadges {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(96, 165, 250, 0.1);
+    color: #2563eb;
+    border: 1px solid rgba(96, 165, 250, 0.2);
+}
+
+.badge svg {
+    width: 14px;
+    height: 14px;
+}
+
+.badgeSuccess {
+    background: rgba(110, 179, 159, 0.1);
+    color: #059669;
+    border-color: rgba(110, 179, 159, 0.3);
+}
+
+/* Scrollbar styling */
+.conversationsList::-webkit-scrollbar {
+    width: 8px;
+}
+
+.conversationsList::-webkit-scrollbar-track {
+    background: rgba(110, 179, 159, 0.05);
+    border-radius: 4px;
+}
+
+.conversationsList::-webkit-scrollbar-thumb {
+    background: rgba(110, 179, 159, 0.3);
+    border-radius: 4px;
+}
+
+.conversationsList::-webkit-scrollbar-thumb:hover {
+    background: rgba(110, 179, 159, 0.5);
+}
+

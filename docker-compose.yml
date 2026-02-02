@@ -1,0 +1,43 @@
+name: TravelAIde
+
+services:
+  authdb:
+    container_name: auth-db
+    env_file:
+      - .env
+    image: 'postgres:16-alpine'
+    environment:
+      - 'POSTGRES_DB=${AUTH_POSTGRES_DB:-mydb}'
+      - 'POSTGRES_PASSWORD=${AUTH_POSTGRES_PASSWORD:-mypassword}'
+      - 'POSTGRES_USER=${AUTH_POSTGRES_USER:-myuser}'
+      - 'POSTGRES_PORT=${AUTH_POSTGRES_PORT:-5432}'
+    ports:
+      - '${AUTH_POSTGRES_PORT_EXTERNAL:-5432}:${AUTH_POSTGRES_PORT:-5432}'
+    networks:
+      - travel-aide-network
+  mailhog:
+    container_name: mailhog
+    image: mailhog/mailhog:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - travel-aide-network
+  backenddb:
+    container_name: backend-db
+    env_file:
+      - .env
+    image: 'postgres:16-alpine'
+    environment:
+      - 'POSTGRES_DB=${BACKEND_POSTGRES_DB:-mydb}'
+      - 'POSTGRES_PASSWORD=${BACKEND_POSTGRES_PASSWORD:-mypassword}'
+      - 'POSTGRES_USER=${BACKEND_POSTGRES_USER:-myuser}'
+      - 'POSTGRES_PORT=${BACKEND_POSTGRES_PORT:-5432}'
+    ports:
+      - '${BACKEND_POSTGRES_PORT_EXTERNAL:-5433}:${BACKEND_POSTGRES_PORT:-5432}'
+    networks:
+      - travel-aide-network
+
+networks:
+  travel-aide-network:
+    driver: bridge

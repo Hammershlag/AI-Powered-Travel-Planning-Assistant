@@ -1,0 +1,59 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${auth.external.postgres.host}:${auth.external.postgres.port:5432}/${auth.external.postgres.db}
+    username: ${auth.external.postgres.user}
+    password: ${auth.external.postgres.password}
+    driver-class-name: org.postgresql.Driver
+    # HikariCP Configuration
+    hikari:
+      pool-name: Hosted PostgreSQL Connection Pool
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 60000
+      max-lifetime: 1200000
+      connection-timeout: 5000
+      leak-detection-threshold: 2000
+  mail:
+    host: ${MAIL_HOST:NONEXISTENT}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:username}
+    password: ${MAIL_PASSWORD:password}
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS_ENABLE:true}
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+
+app:
+  cookie:
+    # Make cookie domain configurable for hosted environments
+    domain: ${APP_COOKIE_DOMAIN:localhost}
+    path: "/"
+    secure: ${APP_COOKIE_SECURE:false}
+    http-only: true
+    same-site: "None"
+    max-age:
+      access-token: 3600          # 1 hour
+      refresh-token: 86400        # 1 day
+
+azure:
+  communication:
+    email:
+      enabled: true
+      connection-string: ${AZURE_COMMUNICATION_CONNECTION_STRING}
+      sender-address: ${AZURE_EMAIL_SENDER_ADDRESS}
+      sender-display-name: "TravelAide"
+      max-retries: 3
+      retry-delay-ms: 1000
+
+travelaide:
+  email:
+    enabled: false

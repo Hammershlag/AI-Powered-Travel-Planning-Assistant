@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelAIde - User Management</title>
+    <link rel="icon" type="image/png" href="/img/earth-icon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Amaranth:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-primary: #6eb39f;
+            --brand-hover: #579c88;
+            --text-main: #0f172a;
+            --text-sub: #334155;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            margin: 0; padding: 40px 20px;
+            min-height: 100vh;
+            font-family: 'Amaranth', sans-serif;
+            background-image: url("/img/background-login.png");
+            background-size: cover; background-position: center; background-attachment: fixed;
+            color: var(--text-main);
+        }
+
+        .dashboard-container { max-width: 1200px; margin: 0 auto; }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(18px);
+            border-radius: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 40px; margin-bottom: 30px;
+        }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .title { font-size: 28px; font-weight: 700; margin: 0; }
+
+        /* Filters */
+        .filter-bar { display: flex; gap: 15px; margin-bottom: 20px; }
+        .glass-input {
+            padding: 10px 15px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.4);
+            font-family: inherit; width: 250px;
+        }
+
+        /* Table */
+        .user-list { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        .user-row { background: rgba(255, 255, 255, 0.4); transition: 0.2s; }
+        .user-row:hover { background: rgba(255, 255, 255, 0.6); }
+        .user-row td { padding: 15px 20px; border-top: 1px solid rgba(255,255,255,0.2); border-bottom: 1px solid rgba(255,255,255,0.2); }
+        .user-row td:first-child { border-left: 1px solid rgba(255,255,255,0.2); border-radius: 15px 0 0 15px; }
+        .user-row td:last-child { border-right: 1px solid rgba(255,255,255,0.2); border-radius: 0 15px 15px 0; }
+
+        .role-badge {
+            background: rgba(0,0,0,0.1); padding: 2px 8px; border-radius: 10px; font-size: 12px; margin-right: 5px;
+        }
+
+        .status-badge {
+            padding: 4px 12px; border-radius: 20px; font-size: 12px; color: white; font-weight: bold;
+        }
+        .status-ACTIVE { background: var(--brand-primary); }
+        .status-DISABLED { background: var(--danger); }
+        .status-PENDING_VERIFICATION { background: var(--warning); }
+        .status-DELETED { background: #000000; }
+
+        .action-btn {
+            border: none; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px; transition: 0.2s;
+            margin-right: 5px;
+        }
+        .btn-edit { background: white; color: var(--text-main); }
+        .btn-disable { background: var(--danger); color: white; }
+        .btn-enable { background: var(--brand-primary); color: white; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); z-index: 100;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95); padding: 30px; border-radius: 25px;
+            width: 100%; max-width: 500px; position: relative;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <div class="glass-panel">
+        <div class="header">
+            <h1 class="title">User Management</h1>
+        </div>
+
+        <div class="filter-bar">
+            <input type="text" id="searchInput" class="glass-input" placeholder="Search name or email..." onkeyup="debouncedSearch()">
+            <select id="roleFilter" class="glass-input" onchange="fetchUsers()">
+                <option value="">All Roles</option>
+                <option th:each="role : ${allRoles}" th:value="${role.name}" th:text="${role.name}">USER</option>
+            </select>
+        </div>
+
+        <table class="user-list">
+            <thead>
+            <tr style="text-align: left; color: var(--text-sub); font-size: 14px;">
+                <th style="padding-left: 20px;">USER</th>
+                <th>ROLES</th>
+                <th>COUNTRY</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+            </tr>
+            </thead>
+            <tbody id="usersTableBody">
+            </tbody>
+        </table>
+
+        <div style="margin-top: 20px; text-align: center;">
+            <button onclick="changePage(-1)" class="action-btn btn-edit">Previous</button>
+            <span id="pageIndicator" style="margin: 0 10px;">Page 1</span>
+            <button onclick="changePage(1)" class="action-btn btn-edit">Next</button>
+        </div>
+    </div>
+</div>
+
+<div id="rolesModal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="header">
+            <h2 class="title">Manage Roles</h2>
+            <button onclick="closeModal()" class="action-btn btn-edit">✕</button>
+        </div>
+        <h3 id="modalUserEmail" style="font-size: 16px; color: var(--text-sub);"></h3>
+
+        <div style="margin: 20px 0;">
+            <h4>Current Roles:</h4>
+            <div id="currentRolesList" style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 15px;"></div>
+
+            <h4>Add Role:</h4>
+            <div style="display: flex; gap: 10px;">
+                <select id="newRoleSelect" class="glass-input" style="width: 100%;">
+                    <option th:each="role : ${allRoles}" th:value="${role.name}" th:text="${role.name}">USER</option>
+                </select>
+                <button onclick="addRole()" class="action-btn btn-enable">Add</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentPage = 0;
+    let currentEmail = '';
+
+    document.addEventListener('DOMContentLoaded', fetchUsers);
+
+    let searchTimeout;
+    function debouncedSearch() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => { currentPage = 0; fetchUsers(); }, 500);
+    }
+
+    async function fetchUsers() {
+        const search = document.getElementById('searchInput').value;
+        const role = document.getElementById('roleFilter').value;
+
+        try {
+            const res = await fetch(`/api/admin/users-rest?page=${currentPage}&size=10&search=${search}&role=${role}`);
+            if(!res.ok) throw new Error("Failed");
+            const data = await res.json();
+            renderTable(data.content);
+            document.getElementById('pageIndicator').innerText = `Page ${data.number + 1} of ${data.totalPages}`;
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    function renderTable(users) {
+        const tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = '';
+
+        if(users.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">No users found</td></tr>';
+            return;
+        }
+
+        users.forEach(u => {
+            const rolesHtml = u.roles.map(r => `<span class="role-badge">${r.name}</span>`).join('');
+
+            // Status Button Logic
+            let statusBtn = '';
+            // Only allow changing status if not the super admin or self (optional protection logic)
+            if(u.status === 'ACTIVE') {
+                statusBtn = `<button onclick="updateStatus('${u.email}', 'DISABLED')" class="action-btn btn-disable">Disable</button>`;
+            } else {
+                statusBtn = `<button onclick="updateStatus('${u.email}', 'ACTIVE')" class="action-btn btn-enable">Enable</button>`;
+            }
+
+
+            const tr = document.createElement('tr');
+            tr.className = 'user-row';
+            tr.innerHTML = `
+                <td>
+                    <div style="font-weight:bold;">${u.firstName}</div>
+                    <div style="font-size:12px; color: var(--text-sub);">${u.email}</div>
+                </td>
+                <td>${rolesHtml}</td>
+                <td>${u.country || '-'}</td>
+                <td><span class="status-badge status-${u.status}">${u.status}</span></td>
+                <td>
+                    ${statusBtn}
+                    <button onclick="openRolesModal('${u.email}', '${encodeURIComponent(JSON.stringify(u.roles))}')" class="action-btn btn-edit">Roles</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // UPDATED: No confirmation popup
+    async function updateStatus(email, status) {
+        await fetch(`/api/admin/users-rest/${email}/status?status=${status}`, { method: 'PATCH' });
+        fetchUsers();
+    }
+
+    // Pagination
+    function changePage(delta) {
+        if(currentPage + delta < 0) return;
+        currentPage += delta;
+        fetchUsers();
+    }
+
+    // Role Modal
+    function openRolesModal(email, rolesJson) {
+        currentEmail = email;
+        const roles = JSON.parse(decodeURIComponent(rolesJson));
+        document.getElementById('rolesModal').classList.add('active');
+        document.getElementById('modalUserEmail').innerText = email;
+        renderRolesList(roles);
+    }
+
+    function renderRolesList(roles) {
+        const div = document.getElementById('currentRolesList');
+        div.innerHTML = roles.map(r => `
+            <span class="role-badge" style="background: var(--brand-primary); color: white; display:flex; align-items:center; gap:5px;">
+                ${r.name}
+                <span onclick="removeRole('${r.name}')" style="cursor:pointer; font-weight:bold;">&times;</span>
+            </span>
+        `).join('');
+    }
+
+    async function addRole() {
+        const role = document.getElementById('newRoleSelect').value;
+        const res = await fetch(`/api/admin/users-rest/${currentEmail}/roles?role=${role}`, { method: 'POST' });
+        if(res.ok) {
+            const updatedUser = await res.json();
+            renderRolesList(updatedUser.roles);
+            fetchUsers(); // Refresh background table
+        }
+    }
+
+    async function removeRole(role) {
+        if(!confirm(`Remove role ${role}?`)) return;
+        const res = await fetch(`/api/admin/users-rest/${currentEmail}/roles?role=${role}`, { method: 'DELETE' });
+        if(res.ok) {
+            const updatedUser = await res.json();
+            renderRolesList(updatedUser.roles);
+            fetchUsers();
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('rolesModal').classList.remove('active');
+    }
+
+    // Close on outside click
+    window.onclick = function(e) {
+        if (e.target.classList.contains('modal-overlay')) closeModal();
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+spring:
+    application:
+        name: Auth
+    liquibase:
+        change-log: classpath:db/changelog/master.xml
+        enabled: true
+
+
+# Server configuration
+server:
+    port: ${authentication.port:8083}
+
+base-url: ${BASE_URL:http://localhost:${server.port:8083}}
+
+# CORS Configuration
+cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080}
+    allowed-methods: POST, GET, PUT, DELETE, OPTIONS
+    mapping: /**
+
+# CRON Configuration
+scheduler:
+    remove-expired-tokens: 0 0 0 * * ?
+
+# Service Authentication Configuration
+service-auth:
+    header-name: X-Auth-Key
+    rate-limiting:
+        cleanup-interval-ms: 300000
+        max-cache-size: 1000
+    defaults:
+        rate-limit-per-minute: 10
+        rate-limit-per-hour: 240
+
+travelaide:
+    name: TravelAIde
+    support-email: support@travelaide.eu
+    no-reply-email: support@travelaide.eu

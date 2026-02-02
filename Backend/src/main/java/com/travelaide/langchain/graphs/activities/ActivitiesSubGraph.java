@@ -1,0 +1,100 @@
+package com.travelaide.langchain.graphs.activities;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import lombok.CustomLog;
+import org.bsc.langgraph4j.CompileConfig;
+import org.bsc.langgraph4j.CompiledGraph;
+import org.bsc.langgraph4j.GraphStateException;
+import org.bsc.langgraph4j.StateGraph;
+import org.bsc.langgraph4j.checkpoint.BaseCheckpointSaver;
+import org.bsc.langgraph4j.state.AgentState;
+import org.bsc.langgraph4j.state.Channel;
+import org.bsc.langgraph4j.state.Channels;
+import org.springframework.context.annotation.Bean;
+
+@CustomLog
+public class ActivitiesSubGraph {
+
+  @Bean
+  public CompiledGraph<ActivitiesSubGraphState> activitiesSubGraph(
+      ExecutorService graphExecutorService,
+      ActivityClassifierNode activityClassifierNode,
+      ActivitiesSubAgentsNode activitiesSubAgentsNode,
+      BaseCheckpointSaver checkpointSaver)
+      throws GraphStateException {
+
+    StateGraph<ActivitiesSubGraphState> graphBuilder =
+        new StateGraph<>(ActivitiesSubGraphState.SCHEMA, ActivitiesSubGraphState::new);
+
+    graphBuilder.addNode(ActivityClassifierNode.NODE_ID, activityClassifierNode);
+    graphBuilder.addNode(ActivitiesSubAgentsNode.NODE_ID, activitiesSubAgentsNode);
+
+    graphBuilder.addEdge(StateGraph.START, ActivityClassifierNode.NODE_ID);
+
+    graphBuilder.addEdge(ActivityClassifierNode.NODE_ID, ActivitiesSubAgentsNode.NODE_ID);
+
+    graphBuilder.addEdge(ActivitiesSubAgentsNode.NODE_ID, StateGraph.END);
+
+    return graphBuilder.compile(CompileConfig.builder().checkpointSaver(checkpointSaver).build());
+  }
+
+  public static class ActivitiesSubGraphState extends AgentState {
+
+    public static final String CONVERSATION_ID_KEY = "conversation_id";
+    public static final String GENERAL_PREFERENCES_KEY = "general_preferences";
+    public static final String ACTIVITIES_PREFERENCES_KEY = "activities_preferences";
+    public static final String ACTIVITY_AGENTS_KEY = "activity_agents";
+    public static final String ACTIVITY_AGENT_PREFERENCES_KEY = "activity_agent_preferences";
+    public static final String ACTIVITY_RESPONSES_KEY = "activity_responses";
+    public static final String ACTIVITIES_KEY = "activities";
+
+    public static final Map<String, Channel<?>> SCHEMA =
+        Map.ofEntries(
+            Map.entry(CONVERSATION_ID_KEY, Channels.appender(ArrayList::new)),
+            Map.entry(GENERAL_PREFERENCES_KEY, Channels.appender(ArrayList::new)),
+            Map.entry(ACTIVITIES_PREFERENCES_KEY, Channels.appender(ArrayList::new)),
+            Map.entry(ACTIVITY_AGENTS_KEY, Channels.appender(ArrayList::new)),
+            Map.entry(ACTIVITY_AGENT_PREFERENCES_KEY, Channels.appender(ArrayList::new)),
+            Map.entry(ACTIVITY_RESPONSES_KEY, Channels.appender(ArrayList::new)),
+            Map.entry(ACTIVITIES_KEY, Channels.appender(ArrayList::new)));
+
+    public String getConversationId() {
+      List<Object> responses = this.<List<Object>>value(CONVERSATION_ID_KEY).orElse(List.of());
+      if (responses.isEmpty()) {
+        return "";
+      }
+      return responses.getLast().toString();
+    }
+
+    public Object getGeneralPreferences() {
+      return this.<Object>value(GENERAL_PREFERENCES_KEY).orElse(new Object());
+    }
+
+    public Object getActivitiesPreferences() {
+      return this.<Object>value(ACTIVITIES_PREFERENCES_KEY).orElse(new Object());
+    }
+
+    public List<String> getActivityAgents() {
+      return this.<List<String>>value(ACTIVITY_AGENTS_KEY).orElse(new ArrayList<>());
+    }
+
+    public Object getActivityAgentPreferences() {
+      return this.<Object>value(ACTIVITY_AGENT_PREFERENCES_KEY).orElse(new ArrayList<>());
+    }
+
+    public Object getActivityResponses() {
+      return this.<Object>value(ACTIVITY_RESPONSES_KEY).orElse(new ArrayList<>());
+    }
+
+    public Object getActivitiesResponse() {
+      return this.<Object>value(ACTIVITIES_KEY).orElse(new Object());
+    }
+
+    public ActivitiesSubGraphState(Map<String, Object> initData) {
+      super(initData);
+    }
+  }
+}

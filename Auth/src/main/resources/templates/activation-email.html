@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activate Your Travel Planner Account</title>
+    <style>
+        /* Email-safe CSS */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #333333;
+            line-height: 1.6;
+        }
+
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .logo {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-decoration: none;
+        }
+
+        .header-subtitle {
+            color: #ffffff;
+            font-size: 16px;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .greeting {
+            font-size: 20px;
+            color: #333333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .message {
+            font-size: 16px;
+            color: #555555;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .activation-section {
+            background-color: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            margin: 30px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .activation-text {
+            font-size: 16px;
+            color: #444444;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .activation-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff !important;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .activation-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .alternative-link {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f1f3f4;
+            border-radius: 8px;
+        }
+
+        .alternative-text {
+            font-size: 14px;
+            color: #666666;
+            margin-bottom: 10px;
+        }
+
+        .link-text {
+            font-size: 14px;
+            color: #667eea;
+            word-break: break-all;
+            background-color: #ffffff;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .expiry-notice {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 25px 0;
+        }
+
+        .expiry-text {
+            font-size: 14px;
+            color: #856404;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .help-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #e1e5e9;
+        }
+
+        .help-text {
+            font-size: 14px;
+            color: #666666;
+            margin-bottom: 15px;
+        }
+
+        .contact-info {
+            font-size: 14px;
+            color: #667eea;
+        }
+
+        .footer {
+            background-color: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            border-top: 1px solid #e1e5e9;
+        }
+
+        .footer-text {
+            font-size: 14px;
+            color: #666666;
+            margin: 5px 0;
+        }
+
+        /* Mobile responsiveness */
+        @media only screen and (max-width: 600px) {
+            .email-container {
+                width: 100% !important;
+            }
+
+            .header,
+            .content,
+            .footer {
+                padding: 25px 20px !important;
+            }
+
+            .logo {
+                font-size: 24px !important;
+            }
+
+            .greeting {
+                font-size: 18px !important;
+            }
+
+            .activation-button {
+                display: block !important;
+                width: 100% !important;
+                text-align: center !important;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="email-container">
+    <!-- Header -->
+    <div class="header">
+        <div class="logo" th:text="${companyName}">Travel Planner</div>
+        <p class="header-subtitle">Your Journey Starts Here</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+        <h1 class="greeting" th:text="'Welcome, ' + ${userName} + '!'">Welcome, [User Name]!</h1>
+
+        <p class="message">
+            Thank you for registering with <span th:text="${companyName}">Travel Planner</span>.
+            We're excited to help you plan amazing journeys and discover incredible destinations around the world.
+        </p>
+
+        <p class="message">
+            To get started and access all our travel planning features, please activate your account by clicking the button below:
+        </p>
+
+        <!-- Activation Section -->
+        <div class="activation-section">
+            <p class="activation-text">Click here to activate your account:</p>
+            <a href="#" th:href="${activationLink}" class="activation-button">
+                Activate My Account
+            </a>
+
+            <!-- Alternative link for email clients that don't support buttons -->
+            <div class="alternative-link">
+                <p class="alternative-text">If the button doesn't work, copy and paste this link into your browser:</p>
+                <p class="link-text" th:text="${activationLink}">[Activation Link]</p>
+            </div>
+        </div>
+
+        <!-- Expiry Notice -->
+        <div class="expiry-notice">
+            <p class="expiry-text">
+                ⚠️ This activation link will expire in 15 minutes for security reasons.
+            </p>
+        </div>
+
+        <!-- Help Section -->
+        <div class="help-section">
+            <p class="help-text">
+                Once your account is activated, you'll be able to:
+            </p>
+            <ul style="color: #555555; font-size: 14px; margin-left: 20px;">
+                <li>Create and manage personalized travel itineraries</li>
+                <li>Discover amazing destinations and attractions</li>
+                <li>Get recommendations based on your preferences</li>
+                <li>Save and organize your favorite places</li>
+                <li>Access exclusive travel deals and offers</li>
+            </ul>
+
+            <p class="help-text">
+                If you have any questions or need assistance, please don't hesitate to contact our support team at
+                <span class="contact-info" th:text="${supportEmail}">support@travelplanner.com</span>
+            </p>
+        </div>
+
+        <p class="message">
+            Safe travels,<br>
+            <strong>The <span th:text="${companyName}">Travel Planner</span> Team</strong>
+        </p>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p class="footer-text">
+            <span th:text="${companyName}">Travel Planner</span>
+        </p>
+        <p class="footer-text">
+            This email was sent to <span th:text="${userEmail}">[user@email.com]</span>
+        </p>
+        <p class="footer-text" style="font-size: 12px; color: #999999; margin-top: 15px;">
+            This is an automated message. Please do not reply to this email.
+        </p>
+    </div>
+</div>
+</body>
+</html>

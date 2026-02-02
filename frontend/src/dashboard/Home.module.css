@@ -1,0 +1,299 @@
+.homeContainer {
+    width: 90%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(18px);
+    box-shadow:
+            0 8px 20px rgba(0, 0, 0, 0.15),
+            inset 0 0 40px rgba(255, 255, 255, 0.2);
+    position: relative;
+}
+
+.homeContent {
+    flex: 1;
+    max-width: 1400px;
+    width: 90%;
+    margin: 0 auto;
+    padding: 2rem;
+    padding-top: 6rem;
+}
+
+.homeContent h2 {
+    font-family: 'Amaranth', sans-serif;
+    color: #333;
+}
+
+.contentWrapper {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    min-height: calc(100vh - 80px);
+}
+
+.heroSection {
+    flex: 66.666%;
+    background: linear-gradient(135deg, rgba(110, 179, 159, 0.1) 0%, rgba(110, 179, 159, 0.05) 100%);
+    background-image:
+        linear-gradient(135deg, rgba(110, 179, 159, 0.15) 0%, rgba(110, 179, 159, 0.05) 100%),
+        url('/plane-view.jpg');
+    background-size: cover;
+    background-position: center;
+    background-blend-mode: overlay;
+    display: flex;
+    justify-content: left;
+    padding: 6rem;
+    position: relative;
+}
+
+.heroSection::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(110, 179, 159, 0.2) 100%);
+    pointer-events: none;
+}
+
+.heroSection::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 40%;
+    background: linear-gradient(to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.3) 50%,
+        rgba(255, 255, 255, 0.6) 70%,
+        rgba(255, 255, 255, 0.95) 100%
+    );
+    pointer-events: none;
+    z-index: 1;
+}
+
+.heroButton:hover {
+    background: #579c88;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(110, 179, 159, 0.5);
+}
+
+.heroButton:active {
+    transform: translateY(0);
+}
+
+.featuresSection {
+    display: flex;
+    flex-direction: row;
+    flex: 33.3334%;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
+    padding: 2rem 1.5rem;
+    gap: 5rem;
+    justify-content: space-between;
+    overflow-y: auto;
+    position: relative;
+}
+
+.featuresSection::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 30%;
+    background: linear-gradient(to bottom,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 255, 255, 0.6) 30%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    pointer-events: none;
+    z-index: 0;
+}
+
+.heroContent {
+    position: relative;
+    z-index: 2;
+    max-width: 600px;
+}
+
+.heroTitle {
+    font-family: 'Amaranth', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: #dbeafe;
+    margin: 0 0 1.5rem 0;
+    line-height: 1.2;
+    text-shadow: 0 4px 12px rgba(96, 165, 250, 0.4), 0 2px 6px rgba(96, 165, 250, 0.3);
+}
+
+.heroDescription {
+    font-family: 'Amaranth', sans-serif;
+    font-size: 1.125rem;
+    color: #dbeafe;
+    line-height: 1.8;
+    margin: 0 0 2rem 0;
+    text-shadow: 0 3px 8px rgba(96, 165, 250, 0.35), 0 1px 4px rgba(96, 165, 250, 0.25);
+}
+
+.heroButton {
+    padding: 14px 32px;
+    border-radius: 12px;
+    background: #6eb39f;
+    border: none;
+    color: white;
+    font-family: 'Amaranth', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(110, 179, 159, 0.4);
+}
+
+.featureCard {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    border: 1px solid rgba(110, 179, 159, 0.15);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+}
+
+.featureCard:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    border-color: rgba(110, 179, 159, 0.3);
+}
+
+.cardImage {
+    width: 100%;
+    height: 60%;
+    border-radius: 12px 12px 0 0;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(110, 179, 159, 0.1) 0%, rgba(110, 179, 159, 0.05) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.cardImage::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 40%;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.6) 70%, rgba(255, 255, 255, 0.95) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.cardImage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 1;
+}
+
+.cardContent {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+}
+
+.cardTitle {
+    font-family: 'Amaranth', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+}
+
+.cardDescription {
+    font-family: 'Amaranth', sans-serif;
+    font-size: 0.875rem;
+    color: #475569;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.cardButton {
+    padding: 10px 20px;
+    border-radius: 10px;
+    background: #6eb39f;
+    border: none;
+    color: white;
+    font-family: 'Amaranth', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(110, 179, 159, 0.3);
+    align-self: flex-start;
+}
+
+.cardButton:hover {
+    background: #579c88;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(110, 179, 159, 0.4);
+}
+
+.cardButton:active {
+    transform: translateY(0);
+}
+
+@media (max-width: 1024px) {
+    .contentWrapper {
+        flex-direction: column;
+    }
+
+    .heroSection {
+        flex: 0 0 auto;
+        min-height: 60vh;
+        padding: 3rem 2rem;
+    }
+
+    .heroTitle {
+        font-size: 2.5rem;
+    }
+
+    .featuresSection {
+        flex: 0 0 auto;
+        border-left: none;
+        border-top: 1px solid rgba(110, 179, 159, 0.2);
+        padding: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .heroSection {
+        padding: 2rem 1.5rem;
+    }
+
+    .heroTitle {
+        font-size: 2rem;
+    }
+
+    .heroDescription {
+        font-size: 1rem;
+    }
+
+    .featuresSection {
+        padding: 1.5rem;
+    }
+
+    .featureCard {
+        padding: 1.25rem;
+    }
+}

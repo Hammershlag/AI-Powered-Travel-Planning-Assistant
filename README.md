@@ -1,6 +1,6 @@
 # TravelAIde
 
-TravelAIde is an advanced travel planning assistant application powered by intelligent agents. It provides personalized travel recommendations, itinerary planning, and negotiation assistance through a sophisticated multi-agent system.
+TravelAIde is a travel planning assistant application powered by AI agents. It provides personalized travel recommendations, itinerary planning, and negotiation assistance through a multi-agent system.
 
 ## Project Overview
 
@@ -13,8 +13,6 @@ TravelAIde is a full-stack application composed of three main services:
 ## Architecture
 
 ### System Architecture
-
-TravelAIde follows a microservices-inspired architecture:
 
 1. **Auth Server**: Manages security, users, and session tokens.
 2. **Backend Server**: The core engine utilizing a graph-based agentic workflow to process user requests, manage preferences, and handle negotiations.
